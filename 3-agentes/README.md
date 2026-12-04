@@ -34,11 +34,83 @@ As seguintes ferramentas serão utilizadas neste laboratório:
 
 ## 📧 Implantação do Gmail MCP server (Docker)
 
-Para permitir que nossos agentes enviem e-mails automaticamente, precisamos subir o servidor MCP do Gmail.
+Para permitir que nossos agentes enviem e-mails automaticamente, precisamos subir o servidor MCP do Gmail. Ele é usado pelo **Agente Carteiro** e precisa de credenciais OAuth criadas no **Google Cloud Console**.
 
-1. Clone e siga as instruções do repositório [Gmail MCP Server](https://github.com/marcelopita/Gmail-MCP-Server).
-2. Após a instalação, o servidor MCP estará disponível no endereço local por outros contêineres:
-   > 🔗 `http://host.docker.internal:8000/sse`
+### 1. Criação das credenciais no Google Cloud Console
+
+**1.1. Criar o projeto**
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e, no primeiro acesso, aceite os termos de serviço.
+2. Clique em **Selecionar um projeto** > **Novo projeto**.
+3. Nomeie o projeto (ex: `verificador de termo de referência`) e clique em **Criar**.
+4. Após a criação, selecione o projeto recém-criado.
+
+**1.2. Ativar a API do Gmail**
+1. Acesse **APIs e serviços** > **Biblioteca**.
+2. Pesquise por **Gmail API** e clique em **Ativar**.
+
+**1.3. Configurar a tela de consentimento OAuth**
+1. Em **APIs e serviços**, acesse **Tela de permissão OAuth** e clique em *Vamos começar*.
+2. Em **Informações do app**, informe o nome do app (ex: `Verificador de TR`) e o seu e-mail para suporte.
+3. Em **Público-alvo**, selecione **Interno** (disponível apenas para usuários da sua organização) e avance.
+   > [!NOTE]
+   > A opção **Interno** só existe para contas de organização (Google Workspace). Com uma conta Gmail pessoal, selecione **Externo** e, depois, adicione o seu próprio e-mail como **Usuário de teste**.
+4. Em **Dados de contato**, informe o seu e-mail, concorde com a política de dados do usuário dos serviços de API do Google e clique em **Criar**.
+
+**1.4. Criar o cliente OAuth**
+1. No menu da Tela de permissão OAuth, acesse **Clientes** > **Criar cliente**.
+2. Em **Tipo de aplicativo**, selecione **App para computador** (o servidor rodará na sua máquina).
+3. Dê um nome ao cliente (ex: `Dify`) e clique em **Criar**.
+
+**1.5. Adicionar o escopo `gmail.send`**
+1. No menu, acesse **Acesso a dados** > **Adicionar ou remover escopos**.
+2. Cole o endereço do escopo no campo de escopos manuais e clique em **Adicionar à tabela**:
+   ```text
+   https://www.googleapis.com/auth/gmail.send
+   ```
+   (Também é possível procurar por `gmail.send` na lista de escopos.)
+3. Clique em **Atualizar** e, em seguida, em **Salvar**.
+
+**1.6. Baixar as credenciais do cliente**
+1. No menu, acesse **Clientes** e clique no cliente criado (`Dify`).
+2. Em **Chaves secretas do cliente**, clique em **Fazer download** para baixar o arquivo JSON (ele vai para a pasta de downloads configurada no seu navegador).
+3. Guarde esse arquivo: ele será renomeado e copiado para a pasta do servidor MCP no próximo passo.
+
+### 2. Download do Gmail MCP Server e autenticação
+
+**2.1. Baixar o código** (clone o repositório ou baixe o ZIP e descompacte) em um diretório de sua preferência, por exemplo dentro da pasta deste laboratório:
+```bash
+git clone https://github.com/marcelopita/Gmail-MCP-Server.git
+cd Gmail-MCP-Server
+```
+
+**2.2. Copiar as credenciais:** renomeie o JSON baixado no passo 1.6 para `credentials.json` e coloque-o dentro da pasta `Gmail-MCP-Server`.
+
+**2.3. Instalar as dependências** (requer **Python 3.10 ou superior**; atualize o Python se necessário):
+```bash
+pip install -r requirements.txt
+```
+
+**2.4. Autenticar** (obrigatório, feito uma única vez):
+```bash
+python main.py auth
+```
+O navegador será aberto para você autorizar o aplicativo (`Verificador de TR`) a enviar e-mails. Ao concluir o fluxo, feche a janela. O arquivo `token.json` será gerado na própria pasta do servidor.
+
+> [!WARNING]
+> Gere o `token.json` **antes** de subir o contêiner. Se o arquivo não existir, o Docker cria um *diretório* com esse nome e o servidor falha.
+
+### 3. Subir o servidor MCP com Docker
+
+Dentro da pasta `Gmail-MCP-Server`, execute:
+```bash
+docker compose up -d
+```
+O Docker faz o *build* da imagem (instalando as dependências no contêiner) e sobe o serviço na porta **8000**. Para confirmar, verifique o contêiner `gmail-mcp` no Docker Desktop ou rode `docker compose ps`.
+
+Após a subida, o servidor MCP estará disponível para outros contêineres (como o Dify) no endereço:
+> 🔗 `http://host.docker.internal:8000/sse`
+
+Esse endereço será usado na criação da Tool Gmail MCP no Dify, mais adiante.
 
 ---
 
