@@ -13,7 +13,7 @@ Ao final do laboratório, os alunos terão um sistema funcional capaz de:
 
 A stack utilizada inclui:
 
--   Ollama -- gerenciamento de modelos locais (LLMs e embeddings)
+-   Ollama -- execução local do modelo de embeddings
 -   Open WebUI -- interface gráfica para interação com LLMs
 -   ChromaDB -- banco de dados vetorial
 -   Docling -- extração de conteúdo de documentos
@@ -49,7 +49,7 @@ Arquitetura:
        ▼
     Open WebUI
        │
-       ├── Ollama (LLM + Embeddings + Reranker)
+       ├── Ollama (Embeddings)
        │
        ├── ChromaDB (Vector Database)
        │
@@ -166,7 +166,6 @@ Em qualquer sistema (PowerShell, Terminal ou shell Linux):
 
 ``` bash
 ollama pull qwen3-embedding:0.6b
-ollama pull llama3.1:8b
 ```
 
 ### Modelos utilizados
@@ -174,14 +173,13 @@ ollama pull llama3.1:8b
 | Modelo                | Tipo            | Função no RAG                              | Parâmetros | Dimensão |
 |----------------------|-----------------|---------------------------------------------|-----------|----------|
 | `qwen3-embedding:0.6b` | Embedding Model | Converte textos em vetores para busca semântica | 600M      | 1024     |
-| `llama3.1:8b`         | Language Model  | Gera respostas a partir do contexto recuperado | 8B        | —        |
 
 ## Variáveis importantes do Ollama
 
 | Variável                   | Valor | Função                                      |
 |----------------------------|-------|---------------------------------------------|
 | `OLLAMA_NUM_PARALLEL`      | `4`   | Requisições simultâneas por modelo          |
-| `OLLAMA_MAX_LOADED_MODELS` | `2`   | Modelos carregados ao mesmo tempo (LLM + embedding) |
+| `OLLAMA_MAX_LOADED_MODELS` | `2`   | Modelos carregados ao mesmo tempo |
 
 Como definir (depois, **reinicie o Ollama** para valer):
 
