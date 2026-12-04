@@ -375,7 +375,7 @@ Configuração:
 
 O pipeline `vlm` é o que consome a API key do OpenRouter. O preset
 `default` aponta para o preset `openrouter` definido no
-`docker-compose.yaml`, que usa o modelo `google/gemini-2.5-flash`.
+`docker-compose.yaml`, que usa o modelo `deepseek/deepseek-v4.1-flash-1017`.
 
 ------------------------------------------------------------------------
 
@@ -385,8 +385,8 @@ O pipeline `vlm` é o que consome a API key do OpenRouter. O preset
 
 Parâmetros:
 
-    Tamanho de chunk: 800
-    Sobreposição: 150
+    Tamanho de chunk: 2000
+    Sobreposição: 300
 
 ------------------------------------------------------------------------
 
@@ -455,7 +455,22 @@ Prompt:
 
 ------------------------------------------------------------------------
 
-# 2.11 Indexando a Base de Conhecimento
+# 2.11 Teste sem Base de Conhecimento
+
+Faça este teste **antes** de criar a base de conhecimento. Depois que a
+base existe, o Open WebUI passa a incorporá-la em todos os chats, e não
+é mais possível observar o comportamento do modelo sem ela.
+
+Abra um novo chat e pergunte:
+
+    Qual é a política do IDP sobre o uso de IA generativa na pós-graduação stricto sensu?
+
+Sem a base, o modelo deve responder de forma genérica ou dizer que não
+conhece a política.
+
+------------------------------------------------------------------------
+
+# 2.12 Indexando a Base de Conhecimento
 
 No Open WebUI:
 
@@ -463,99 +478,97 @@ No Open WebUI:
 
 Configurar:
 
-    Nome: PL 2338/2023
-    Objetivo: Legislação da IA no Brasil
+    Nome: Política de Uso de IA do IDP
+    Objetivo: Diretrizes para o uso ético e responsável da inteligência artificial generativa por discentes, docentes, orientadores e bancas examinadoras.
 
 Adicionar documentos:
 
     Adicionar conteúdo → Carregar arquivos
 
-Selecionar arquivos do diretório:
+Selecionar **apenas** o arquivo:
 
-    docs_rag
-
-------------------------------------------------------------------------
-
-# 2.12 Perguntas de Teste
-
-## Teste 1 -- Sem base de conhecimento
-
-Pergunte no chat:
-
-    Qual é o objetivo do PL 2338/2023?
+    docs_rag/Política de Uso de IA_Final.pdf
 
 ------------------------------------------------------------------------
+
+# 2.13 Perguntas de Teste
 
 ## Teste 2 -- Com base de conhecimento
 
-Abra um chat **com a base selecionada**.
+Abra um novo chat. A base de conhecimento criada na seção 2.12 será
+usada nas respostas.
 
 ### Pergunta A
 
-    Qual é o objetivo do PL 2338/2023?
+    Qual é o objetivo da Política de Uso de IA do IDP e a quem ela se aplica?
 
-Resposta esperada:
+Resposta esperada (arts. 1º e 2º):
 
--   Regulação da IA
--   Proteção de direitos fundamentais
--   Promoção de inovação
+-   Orientar o uso responsável da IA generativa no ensino, na pesquisa
+    e na produção acadêmica
+-   Preservar a integridade acadêmica, a autoria humana e a qualidade
+    da formação
+-   Aplica-se a discentes, docentes, orientadores e coorientadores,
+    membros de bancas e ao corpo técnico-administrativo dos programas
+    stricto sensu
 
 ------------------------------------------------------------------------
 
 ### Pergunta B
 
-    Quais são as categorias de risco de sistemas de IA previstas no projeto?
+    Como a política classifica os usos de IA generativa?
 
-Resposta esperada:
+Resposta esperada (art. 5º):
 
--   risco inaceitável (ou excessivo)
--   alto risco
--   risco mínimo (ou limitado)
+-   Usos incentivados
+-   Usos condicionados
+-   Usos vedados
 
 ------------------------------------------------------------------------
 
 ### Pergunta C
 
-    O que caracteriza um sistema de IA de alto risco?
+    Quais usos de IA são vedados?
 
-Resposta esperada:
+Resposta esperada (art. 8º), entre outros:
 
-Um sistema de IA é considerado **de alto risco** quando seu uso pode
-afetar:
-
--   direitos fundamentais
--   segurança
--   acesso a serviços essenciais
-
-especialmente em **contextos decisórios relevantes ou setores
-sensíveis**.
+-   Delegar à IA a elaboração de dissertações, teses ou de suas partes
+    essenciais
+-   Apresentar como próprio conteúdo gerado por IA sem revisão,
+    atribuição e declaração
+-   Inserir dados pessoais, sigilosos ou não publicados em ferramentas
+    de terceiros sem garantias
+-   Listar ferramentas de IA como autoras
+-   Fabricar ou manipular dados, citações ou referências
+-   Membros de banca usarem IA no lugar da leitura atenta e pessoal do
+    trabalho
 
 ------------------------------------------------------------------------
 
 ### Pergunta D
 
-    Quem será a autoridade reguladora da IA segundo o projeto?
+    O que a declaração de uso de IA deve conter?
 
-Resposta esperada:
+Resposta esperada (art. 10):
 
-O projeto propõe a criação de um **Sistema Nacional de Regulação e
-Governança de Inteligência Artificial**, em vez de definir uma
-autoridade única já existente.
+-   Ferramenta, modelo e versão, com a data de uso
+-   Propósito do uso
+-   Forma de emprego e etapas do trabalho em que foi usada
+-   Afirmação de que o autor revisou o conteúdo de forma crítica e
+    assume a responsabilidade
 
 ------------------------------------------------------------------------
 
 ### Pergunta E
 
-    Quais são as penalidades (mudar para "sanções" em seguida) previstas?
+    Posso usar IA para redigir trechos da minha dissertação?
 
-Resposta esperada:
+Resposta esperada (arts. 7º e 8º):
 
--   Advertência
--   Multa simples
--   Multa diária
--   Publicização da infração
--   Bloqueio do sistema de IA
--   Proibição parcial ou total do sistema
+-   É um uso **condicionado**, admitido só como apoio
+-   Exige revisão e reescrita crítica pelo autor, declaração de uso e
+    ciência do orientador
+-   Delegar à IA a dissertação ou suas partes essenciais é vedado
 
 ------------------------------------------------------------------------
 
