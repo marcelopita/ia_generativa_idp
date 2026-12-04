@@ -4,18 +4,20 @@
 
 ## 📑 Índice
 
-- [Pré-requisitos](#-pré-requisitos-de-instalação-de-ferramentas)
-- [Implantação do Gmail MCP Server](#-implantação-do-gmail-mcp-server)
+- [Ferramentas](#-ferramentas)
+- [Implantação do Gmail MCP Server (Docker)](#-implantação-do-gmail-mcp-server-docker)
 - [Implantação do Dify (Docker)](#-implantação-do-dify-docker)
-- [Criação da Tool Gmail MCP](#-criação-da-tool-gmail-mcp-server)
+- [Criação da Tool Gmail MCP Server](#-criação-da-tool-gmail-mcp-server)
 - [Configuração do Provedor de LLM (OpenRouter)](#-configuração-do-provedor-de-llm-openrouter)
 - [Criação do Workflow "Verificador de TR"](#-criação-do-workflow-verificador-de-tr)
   - [Base de Conhecimento (RAG)](#1-criação-da-base-de-conhecimento-rag)
+    - [Modelo de Embeddings](#modelo-de-embeddings)
+    - [Reranker](#reranker)
   - [Configuração do Workflow](#2-configuração-do-workflow)
   - [Arquitetura de Agentes](#3-arquitetura-de-agentes)
-  - [Configuração de Nós e Prompts](#4-configuração-dos-nós-e-agentes)
-- [Execução e Publicação](#-execução-do-workflow-e-publicação-do-app)
-- [Exercício Extra](#-exercício-extra)
+  - [Configuração de Nós e Agentes](#4-configuração-dos-nós-e-agentes)
+- [Execução do Workflow e Publicação do App](#-execução-do-workflow-e-publicação-do-app)
+- [Exercício Extra (1 Ponto Extra): Consultor de Melhoria](#-exercício-1-ponto-extra-consultor-de-melhoria)
 
 ---
 
@@ -109,7 +111,7 @@ Os agentes (Analista Técnico, Auditor de Risco e Agente Carteiro) usarão o mod
 
 ---
 
-## ⚙️ Criação do Workflow "Verificador de TR"
+## 🧩 Criação do Workflow "Verificador de TR"
 
 Vamos construir uma aplicação inteligente que realiza a verificação automática de **Termos de Referência (TR)** fictícios de licitações públicas. 
 **Objetivo:** Verificar se os TRs estão de acordo com a Lei nº 14.133/2021.
