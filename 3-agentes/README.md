@@ -8,6 +8,7 @@
 - [Implantação do Gmail MCP Server](#-implantação-do-gmail-mcp-server)
 - [Implantação do Dify (Docker)](#-implantação-do-dify-docker)
 - [Criação da Tool Gmail MCP](#-criação-da-tool-gmail-mcp-server)
+- [Configuração do Provedor de LLM (OpenRouter)](#-configuração-do-provedor-de-llm-openrouter)
 - [Criação do Workflow "Verificador de TR"](#-criação-do-workflow-verificador-de-tr)
   - [Base de Conhecimento (RAG)](#1-criação-da-base-de-conhecimento-rag)
   - [Configuração do Workflow](#2-configuração-do-workflow)
@@ -41,36 +42,28 @@ Para permitir que nossos agentes enviem e-mails automaticamente, precisamos subi
 
 ## 🐳 Implantação do Dify (Docker)
 
-Vamos subir a plataforma **Dify** via Docker Compose, com uma customização para incluir o modelo de reranker da Hugging Face.
+Vamos subir a plataforma **Dify** via Docker Compose. O modelo de reranker será consumido via API do **OpenRouter**, portanto não é necessário subir nenhum contêiner adicional.
 
-**1.** Clone o repositório oficial do Dify utilizando a última release:
+**1.** Clone o repositório oficial do Dify na versão [1.18.0](https://github.com/langgenius/dify/tree/1.18.0):
 ```bash
-git clone --branch "$(curl -s https://api.github.com/repos/langgenius/dify/releases/latest | jq -r .tag_name)" https://github.com/langgenius/dify.git
+git clone --branch 1.18.0 https://github.com/langgenius/dify.git
 ```
 
-**2.** Acesse o diretório `./dify/docker/` e edite o arquivo `docker-compose.yaml` adicionando o serviço do `reranker` logo após a linha 727:
-```yaml
-  reranker:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.6
-    platform: linux/amd64
-    ports:
-      - "8080:80"
-    volumes:
-      - ./data:/data
-    command: --model-id BAAI/bge-reranker-v2-m3
+**2.** Acesse o diretório `./dify/docker/` e crie o arquivo `.env` a partir do exemplo:
+```bash
+cp .env.example .env
 ```
-
-**3.** Abra o arquivo `.env` e altere a variável do banco vetorial:
+Em seguida, abra o arquivo `.env` e altere a variável do banco vetorial:
 ```env
 VECTOR_STORE="qdrant"
 ```
 
-**4.** Levante os serviços do Dify:
+**3.** Levante os serviços do Dify:
 ```bash
 docker compose up -d
 ```
 
-**5.** Verifique se os contêineres subiram corretamente:
+**4.** Verifique se os contêineres subiram corretamente:
 ```bash
 docker compose ps
 ```
@@ -92,6 +85,27 @@ No Dify, vamos conectar o nosso servidor MCP previamente iniciado:
    - **Name & Icon:** Gmail MCP Server
    - **Server Identifier:** `gmail-mcp`
 4. Clique em **Add & Authorize**.
+
+---
+
+## 🧠 Configuração do Provedor de LLM (OpenRouter)
+
+Os agentes (Analista Técnico, Auditor de Risco e Agente Carteiro) usarão o modelo **DeepSeek V4.1 Flash 1017** por meio do OpenRouter. Obtenha uma chave em <https://openrouter.ai/keys> (a mesma usada para embeddings e reranker).
+
+1. Clique no seu avatar (canto superior direito) > **Settings** > **Model Provider**.
+2. Em "Install plugin", instale o plugin **OpenRouter**. Caso ele não esteja disponível, use o **OpenAI-API-compatible** (já instalado na seção de Embeddings) com o endpoint `https://openrouter.ai/api/v1`.
+3. No provedor **OpenRouter**, clique em *Setup* e informe a **API Key** (`sk-or-v1-...`). Mantenha a **API Base URL** padrão (`https://openrouter.ai/api/v1`).
+4. Se `deepseek/deepseek-v4.1-flash-1017` não aparecer na lista de modelos do provedor, clique em *Add Model* e configure:
+   - **Model Name:** `deepseek/deepseek-v4.1-flash-1017`
+   - **Model Type:** `LLM`
+   - **Completion mode:** `Chat`
+   - **Model context size:** `1048576`
+   - **Upper bound for max tokens:** `32768`
+   - **Vision Support:** `No`
+5. O modelo ficará disponível para seleção nos nós LLM e Agent do workflow.
+
+> [!NOTE]
+> O modelo precisa suportar *tool calling* (exigido pelo Agente Carteiro) e *structured output* (usado pelos nós Analista Técnico e Auditor de Risco). O DeepSeek V4.1 Flash 1017 oferece ambos no OpenRouter.
 
 ---
 
@@ -118,17 +132,24 @@ Utilizaremos o PDF da **Lei nº 14.133/2021** (presente na pasta `knowledge` com
 
 #### Modelo de Embeddings
 4. Selecione `Index Method: High Quality`.
-5. Em **Embedding Model**, configure o "Model Provider" (ex: OpenAI) adicionando sua API Key.
-6. Escolha o modelo de sua preferência (Ex: `text-embedding-3-small`).
+5. Em **Embedding Model**, instale o plugin **OpenAI-API-compatible** via "Model Provider Settings" (o OpenRouter expõe uma API de embeddings compatível com a da OpenAI).
+6. Adicione o modelo clicando em *Add Model*:
+   - **Model Type:** `text-embedding`
+   - **Model Name:** `qwen/qwen3-embedding-8b`
+   - **API Key:** Sua chave do OpenRouter (`sk-or-v1-...`).
+   - **API endpoint URL:** `https://openrouter.ai/api/v1` (o plugin acrescenta `/embeddings` automaticamente).
+   - **Model context size:** `32768`
+   - **Max chunks:** `10`
+   Em seguida, selecione o modelo adicionado como **Embedding Model**.
 
 #### Reranker
 7. Em **Retrieval Setting**, selecione **Hybrid Search** e habilite **Rerank Model**.
-8. Instale o plugin **Text Embedding Inference** da Hugging Face via "Model Provider Settings".
-9. Adicione o modelo clicando em *Add Model*:
-   - **Model:** `BAAI/bge-reranker-v2-m3`
-   - **Model Type:** `Rerank`
-   - **Server URL:** `http://reranker`
-   - **API Key:** Seu Token do Hugging Face.
+8. Com o mesmo plugin **OpenAI-API-compatible**, adicione o modelo de reranker clicando em *Add Model* (o OpenRouter expõe uma API de rerank compatível com o formato da Cohere):
+   - **Model Type:** `rerank`
+   - **Model Name:** `cohere/rerank-v3.5`
+   - **API Key:** Sua chave do OpenRouter (`sk-or-v1-...`).
+   - **API endpoint URL:** `https://openrouter.ai/api/v1` (o plugin acrescenta `/rerank` automaticamente).
+9. Selecione o modelo adicionado como **Rerank Model**.
 10. Configure o **Top K** para **10** e o **Score Threshold** para **0.3**.
 11. Clique em **Save & Process**.
 
@@ -181,7 +202,7 @@ graph TD
 - `KNOWLEDGE`: Selecione a base "Lei 14.133/21".
 
 #### 🕵️ Agente Analista Técnico (Node LLM)
-- **Model:** Gemini 2.5 Flash-Lite (Temp: `0.1`, Top P: `0.3`, Thinking: `False`)
+- **Model:** DeepSeek V4.1 Flash 1017 — `deepseek/deepseek-v4.1-flash-1017` via OpenRouter (Temp: `0.1`, Top P: `0.3`, Thinking: `False`)
 - **System Prompt:**
   ```text
   Você é um analista técnico de licitações públicas.
@@ -305,7 +326,7 @@ graph TD
   ```
 
 #### ⚖️ Agente Auditor de Risco (Node LLM)
-- **Model:** Gemini 2.5 Flash-Lite (Temp: `0.1`, Top P: `0.3`, Thinking: `False`)
+- **Model:** DeepSeek V4.1 Flash 1017 — `deepseek/deepseek-v4.1-flash-1017` via OpenRouter (Temp: `0.1`, Top P: `0.3`, Thinking: `False`)
 - **System Prompt:**
   ```text
   Você é um auditor de risco em contratações públicas.
@@ -482,7 +503,7 @@ Antes de configurar os outros parâmetros, precisamos indicar em uma variável d
 
 Agora configure os demais parâmetros:
 
-- MODEL: Gemini 2.5 Flash-Lite (ou outro equivalente de sua preferência, ex: GPT-4.1-nano)
+- MODEL: DeepSeek V4.1 Flash 1017 — `deepseek/deepseek-v4.1-flash-1017` via OpenRouter (ou outro equivalente de sua preferência, desde que suporte tool calling)
 
 - TOOL LIST: Selecione a tool `send_mail` do GMAIL MCP SERVER.
 
