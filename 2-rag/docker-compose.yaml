@@ -40,6 +40,12 @@ services:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - OLLAMA_KEEP_ALIVE=24h
 
+      # OpenRouter (LLM de geração) -- usa a chave do .env
+      - OPENAI_API_BASE_URL=https://openrouter.ai/api/v1
+      - OPENAI_API_KEY=${OPENROUTER_API_KEY}
+      # Lista de modelos visíveis no Open WebUI (filtro da conexão 0)
+      - 'OPENAI_API_CONFIGS={"0": {"model_ids": ["deepseek/deepseek-v4.1-flash-1017"]}}'
+
       # Base vetorial
       - VECTOR_DB=chroma
       - CHROMA_HTTP_HOST=chromadb

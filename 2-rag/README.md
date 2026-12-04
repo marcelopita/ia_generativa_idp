@@ -336,19 +336,39 @@ docker compose down
 
 ------------------------------------------------------------------------
 
-# 2.5 Adicionando modelos do OpenRouter no Open WebUI
+# 2.5 Modelos do OpenRouter no Open WebUI
 
-Acesse o painel administrativo:
+A conexão com o OpenRouter já vem configurada no `docker-compose.yaml`,
+no serviço `open-webui`. Não é preciso cadastrá-la pela interface:
+
+``` yaml
+- OPENAI_API_BASE_URL=https://openrouter.ai/api/v1
+- OPENAI_API_KEY=${OPENROUTER_API_KEY}
+- 'OPENAI_API_CONFIGS={"0": {"model_ids": ["deepseek/deepseek-v4.1-flash-1017"]}}'
+```
+
+-   A chave é a mesma `OPENROUTER_API_KEY` do `.env` (seção 2.4), usada
+    também pelo Docling.
+-   `OPENAI_API_CONFIGS` limita os modelos visíveis: só os IDs listados
+    em `model_ids` aparecem no Open WebUI. Sem esse filtro, apareceriam
+    centenas de modelos do OpenRouter. Para liberar outros, acrescente
+    seus IDs à lista (formato `provedor/modelo`, como no catálogo do
+    OpenRouter) e rode `docker compose up -d open-webui`.
+
+Confira em:
 
     Usuário → Painel do Admin → Configurações → Conexões → API OpenAI
 
-Adicionar nova conexão:
+A conexão do OpenRouter deve estar listada, e o modelo
+`deepseek/deepseek-v4.1-flash-1017` deve aparecer na lista de modelos
+do chat.
 
-    URL Base da API:
-    https://openrouter.ai/api/v1
-
-    Chave da API:
-    sk-or-v1-...
+> **Atenção:** o Open WebUI lê essas variáveis apenas na **primeira
+> inicialização**; depois, o que estiver salvo no volume
+> `open_webui_data` prevalece. Se você já subiu a stack antes e a
+> conexão não aparece ou não reflete o `docker-compose.yaml`, ajuste-a
+> pela interface (mesmo caminho acima) ou recrie o ambiente com
+> `docker compose down -v` (apaga chats e bases de conhecimento).
 
 ------------------------------------------------------------------------
 
